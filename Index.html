@@ -1,0 +1,54 @@
+        buscar.addEventListener('input', (e) => {
+            const t = e.target.value.toLowerCase();
+            render(db.filter(c => 
+                c.nom.toLowerCase().includes(t) || c.ape.toLowerCase().includes(t) || 
+                c.ubicacion.toLowerCase().includes(t) || c.calle.toLowerCase().includes(t) || 
+                c.cp.includes(t) || c.titulo.toLowerCase().includes(t)
+            ));
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            let base64 = "";
+            if (fotoIn.files && fotoIn.files.length > 0) {
+                base64 = await new Promise(res => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => res(reader.result);
+                    reader.readAsDataURL(fotoIn.files[0]);
+                });
+            }
+            
+            let tLimpio = document.getElementById('tel').value.replace(/\s+/g, '').replace('+', '');
+
+            db.unshift({
+                id: Date.now(),
+                titulo: document.getElementById('titulo').value,
+                precio: parseFloat(document.getElementById('precio').value),
+                ubicacion: document.getElementById('ubicacion').value,
+                hab: parseInt(document.getElementById('hab').value),
+                banos: parseInt(document.getElementById('banos').value),
+                metros: parseInt(document.getElementById('metros').value),
+                img: base64,
+                nom: document.getElementById('nom').value,
+                ape: document.getElementById('ape').value,
+                calle: document.getElementById('calle').value,
+                cp: document.getElementById('cp').value,
+                tel: tLimpio
+            });
+            
+            localStorage.setItem('inmo_final_db_v5', JSON.stringify(db));
+            buscar.value = ""; render(); form.reset(); alert("¡Guardado!");
+        });
+
+        window.borrar = function(id) {
+            if (confirm("¿Eliminar?")) {
+                db = db.filter(c => c.id !== id);
+                localStorage.setItem('inmo_final_db_v5', JSON.stringify(db));
+                buscar.value = ""; render();
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>
